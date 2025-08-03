@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio + To-Do + Products</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f7fb;
+  }
+  header {
+    background: #007bff;
+    color: white;
+    padding: 15px;
+    text-align: center;
+  }
+  nav {
+    text-align: center;
+    background: #0056b3;
+    padding: 10px;
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: white;
+    margin: 0 10px;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  nav button:hover {
+    text-decoration: underline;
+  }
+  section {
+    padding: 20px;
+    max-width: 900px;
+    margin: auto;
+    display: none;
+  }
+  section.active {
+    display: block;
+  }
+  h2 {
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+  }
+  .project, .todo-container, .product {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  footer {
+    background: #007bff;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    margin-top: 20px;
+  }
+  /* To-Do styles */
+  input, button.add-btn {
+    padding: 10px;
+    margin: 5px 0;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  ul { list-style: none; padding: 0; }
+  li {
+    background: #e9ecef;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+  li button {
+    background: red;
+    color: white;
+    border: none;
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  /* Product styles */
+  .filters {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  select {
+    padding: 8px;
+    border-radius: 5px;
+    margin: 5px 0;
+  }
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+  }
+  .product img {
+    width: 100%;
+    border-radius: 8px;
+  }
+  @media(max-width:600px){
+    nav button { display: block; margin: 5px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My Portfolio & Apps</h1>
+</header>
+
+<nav>
+  <button onclick="showSection('portfolio')">Portfolio</button>
+  <button onclick="showSection('todo')">To-Do App</button>
+  <button onclick="showSection('products')">Products</button>
+</nav>
+
+<!-- Portfolio Section -->
+<section id="portfolio" class="active">
+  <h2>About Me</h2>
+  <p>Hello! I am a web developer passionate about creating responsive and interactive websites. This portfolio showcases my skills, projects, and contact details.</p>
+
+  <h2>Projects</h2>
+  <div class="project">
+    <h3>To-Do List App</h3>
+    <p>An app to manage daily tasks with local storage for data persistence.</p>
+  </div>
+  <div class="project">
+    <h3>Product Listing Page</h3>
+    <p>A page to filter and sort products interactively.</p>
+  </div>
+
+  <h2>Contact</h2>
+  <p>Email: hema123@gmail.com</p>
+  <p>Phone: +91 9876543210</p>
+</section>
+
+<!-- To-Do Section -->
+<section id="todo">
+  <h2>To-Do List</h2>
+  <div class="todo-container">
+    <input type="text" id="taskInput" placeholder="Enter a task">
+    <button class="add-btn" onclick="addTask()">Add Task</button>
+    <ul id="taskList"></ul>
+  </div>
+</section>
+
+<!-- Products Section -->
+<section id="products">
+  <h2>Product Listing</h2>
+  <div class="filters">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="electronics">Electronics</option>
+      <option value="fashion">Fashion</option>
+    </select>
+    <select id="priceFilter">
+      <option value="all">All Prices</option>
+      <option value="low">Below ₹1000</option>
+      <option value="high">Above ₹1000</option>
+    </select>
+    <select id="sortBy">
+      <option value="ratingHigh">Rating: High to Low</option>
+      <option value="ratingLow">Rating: Low to High</option>
+    </select>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<footer>
+  &copy; 2025 My Portfolio. All rights reserved.
+</footer>
+
+<script>
+/* ===== Navigation ===== */
+function showSection(id) {
+  document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ===== To-Do App ===== */
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function renderTasks() {
+  document.getElementById("taskList").innerHTML = "";
+  tasks.forEach((task, index) => {
+    let li = document.createElement("li");
+    li.innerHTML = `${task} <button onclick="deleteTask(${index})">X</button>`;
+    document.getElementById("taskList").appendChild(li);
+  });
+}
+
+function addTask() {
+  let task = document.getElementById("taskInput").value;
+  if(task) {
+    tasks.push(task);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    document.getElementById("taskInput").value = "";
+    renderTasks();
+  }
+}
+
+function deleteTask(index) {
+  tasks.splice(index, 1);
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  renderTasks();
+}
+renderTasks();
+
+/* ===== Products Page ===== */
+const products = [
+  { name: "Smartphone", category: "electronics", price: 15000, rating: 4.5, img: "SmartPhn.jpg" },
+  { name: "Jeans", category: "fashion", price: 800, rating: 4.2, img: "jeans.jpg" },
+  { name: "Headphones", category: "electronics", price: 1200, rating: 4.8, img: "Head.jpg" },
+  { name: "T-Shirt", category: "fashion", price: 500, rating: 4.0, img: "shirt.jpg" }
+];
+
+function renderProducts() {
+  let category = document.getElementById("categoryFilter").value;
+  let price = document.getElementById("priceFilter").value;
+  let sort = document.getElementById("sortBy").value;
+
+  let filtered = products.filter(p => 
+    (category === "all" || p.category === category) &&
+    (price === "all" || (price === "low" && p.price < 1000) || (price === "high" && p.price >= 1000))
+  );
+
+  filtered.sort((a,b) => sort === "ratingHigh" ? b.rating - a.rating : a.rating - b.rating);
+
+  document.getElementById("productGrid").innerHTML = filtered.map(p => `
+    <div class="product">
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <p>₹${p.price}</p>
+      <p>⭐ ${p.rating}</p>
+    </div>
+  `).join("");
+}
+
+document.getElementById("categoryFilter").onchange = renderProducts;
+document.getElementById("priceFilter").onchange = renderProducts;
+document.getElementById("sortBy").onchange = renderProducts;
+renderProducts();
+</script>
+
+</body>
+</html>
